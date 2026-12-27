@@ -17,9 +17,8 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick openbox libgl1-mesa-dri mesa-vulkan-drivers
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick openbox libgl1-mesa-dri mesa-vulkan-drivers libegl1 libegl-mesa0
       - run: chmod +x gradlew smoke/run.sh
-      - run: bash smoke/dump.sh ${{ matrix.mc }}
       - run: xvfb-run -a -s "-screen 0 854x480x24 +extension GLX +render" bash -c 'openbox & sleep 2; smoke/run.sh ${{ matrix.mc }}'
       - uses: actions/upload-artifact@v7
         if: always()

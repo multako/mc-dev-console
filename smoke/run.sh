@@ -1,5 +1,6 @@
 #!/bin/bash
 # Starts a local server and a real client, then drives the console with X keyboard events.
+export SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1
 mc="$1"; out="$PWD/shots"; mkdir -p "$out" run
 printf 'onboardAccessibility:false\npauseOnLostFocus:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\n' > run/options.txt
 echo 'eula=true' > run/eula.txt
