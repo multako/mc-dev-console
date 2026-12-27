@@ -40,6 +40,9 @@ In the console, or in `config/devconsole.json` followed by `con reload`:
     con set borderColor #FF0000
     con set blur true
 
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the same options have a settings screen.
+`borderWidth` accepts decimals such as 0.5.
+
 `{version}` and `{player}` work in the prefix. Colors are `#RRGGBB` or `#AARRGGBB`.
 Blur covers the whole screen behind the console, using the strength of Minecraft's menu blur setting.
 
