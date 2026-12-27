@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.devconsole.mixin",
+	"compatibilityLevel": "JAVA_${java}",
+	"client": [${mixins}],
+	"injectors": { "defaultRequire": 1 }
+}

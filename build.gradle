@@ -1,0 +1,48 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+def target = new Properties()
+file("versions/${mc}.properties").withInputStream { target.load(it) }
+def obfuscated = target.obfuscated.toBoolean()
+def javaVersion = target.java_version.toInteger()
+
+// Minecraft before 26.1 is obfuscated and needs the remapping flavour of Loom.
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${mod_version}+${mc}"
+base.archivesName = 'devconsole'
+layout.buildDirectory = file("build/${mc}")
+
+sourceSets.main {
+	java.srcDirs = target.sources.split(',').collect { "src/${it}/java" }
+	resources.srcDirs = ['src/common/resources', 'src/meta']
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mc}"
+	def modDependency = obfuscated ? 'modImplementation' : 'implementation'
+	if (obfuscated) {
+		add('mappings', loom.officialMojangMappings())
+	}
+	add(modDependency, "net.fabricmc:fabric-loader:${loader_version}")
+	add(modDependency, "net.fabricmc.fabric-api:fabric-api:${target.fabric_api_version}")
+}
+
+processResources {
+	def values = [
+		version: project.version,
+		minecraft: target.minecraft_dependency,
+		java: javaVersion,
+		mixins: target.mixins.split(',').collect { "\"${it}\"" }.join(', ')
+	]
+	inputs.properties values
+	filesMatching(['fabric.mod.json', 'devconsole.mixins.json']) {
+		expand values
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = javaVersion
+}
