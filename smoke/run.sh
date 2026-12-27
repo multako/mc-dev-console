@@ -1,0 +1,35 @@
+#!/bin/bash
+# Starts a local server and a real client, then drives the console with X keyboard events.
+mc="$1"; out="$PWD/shots"; mkdir -p "$out" run
+printf 'onboardAccessibility:false\npauseOnLostFocus:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\n' > run/options.txt
+echo 'eula=true' > run/eula.txt
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
+mkfifo server.in
+./gradlew runServer -Pmc="$mc" --args=nogui < server.in > "$out/server.log" 2>&1 &
+exec 3> server.in
+for i in $(seq 180); do grep -q 'Done (' "$out/server.log" && break; sleep 5; done
+./gradlew runClient -Pmc="$mc" --args="--username Tester --width 854 --height 480 --quickPlayMultiplayer localhost:25565" > "$out/client.log" 2>&1 &
+for i in $(seq 120); do grep -q 'Tester joined the game' "$out/server.log" && break; sleep 5; done
+sleep 30; echo 'op Tester' >&3; sleep 5
+
+shot() { sleep 3; import -window root "$out/$1.png"; }
+win=$(xdotool search --name Minecraft | head -1); xdotool windowactivate "$win" 2>/dev/null; xdotool windowfocus "$win"
+shot 0-ingame
+xdotool key grave;                         shot 1-open
+xdotool type --delay 150 'con set prefix TEST>'; xdotool key Return; shot 2-config
+xdotool type --delay 150 '/ga';            shot 3-suggest
+xdotool key Escape; xdotool key grave
+xdotool type --delay 150 'time set night'; xdotool key Return; shot 4-command
+xdotool type --delay 150 '/tp ~ ~3 ~';     shot 5-tilde
+xdotool key Escape; xdotool key e;         shot 6-inventory
+xdotool key grave; xdotool type --delay 150 'con set blur true'; xdotool key Return; shot 7-over-inventory
+xdotool key Escape;                        shot 8-closed-inventory-remains
+
+cp run/config/devconsole.json "$out/" 2>/dev/null
+fail=0
+grep -q '"prefix": "TEST>"' "$out/devconsole.json" || { echo "FAIL: typed config command did not take effect"; fail=1; }
+grep -qiE 'Mixin apply.*failed|InvalidInjectionException|---- Minecraft Crash Report' "$out/client.log" && { echo "FAIL: crash or mixin error"; fail=1; }
+grep -nE 'devconsole|Mixin.*(fail|error)|Exception|Tester' "$out/client.log" | head -40
+grep -nE 'Tester|Done' "$out/server.log" | head
+echo stop >&3
+exit $fail
