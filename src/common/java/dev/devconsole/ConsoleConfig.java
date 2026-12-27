@@ -26,7 +26,7 @@ public final class ConsoleConfig {
 	public String borderColor = "#A0A080";
 	public double backgroundOpacity = 0.85;
 	public double borderOpacity = 1.0;
-	public int borderWidth = 1;
+	public double borderWidth = 1.0;
 	public boolean blur = false;
 	public boolean showOutput = true;
 	public int outputLines = 8;
@@ -68,6 +68,10 @@ public final class ConsoleConfig {
 		} catch (IOException e) {
 			return "Could not save devconsole.json: " + e.getMessage();
 		}
+	}
+
+	static boolean isToggle(String name) {
+		return value(name).equals("true") || value(name).equals("false");
 	}
 
 	static List<String> names() {
@@ -122,7 +126,7 @@ public final class ConsoleConfig {
 		if (prefix == null) prefix = "";
 		backgroundOpacity = clamp(backgroundOpacity);
 		borderOpacity = clamp(borderOpacity);
-		borderWidth = Math.clamp(borderWidth, 0, 8);
+		borderWidth = Double.isFinite(borderWidth) ? Math.clamp(borderWidth, 0.0, 8.0) : 1.0;
 		outputLines = Math.clamp(outputLines, 1, 40);
 		suggestionLines = Math.clamp(suggestionLines, 1, 40);
 		return this;

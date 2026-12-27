@@ -32,4 +32,6 @@ grep -qiE 'Mixin apply.*failed|InvalidInjectionException|---- Minecraft Crash Re
 grep -nE 'devconsole|Mixin.*(fail|error)|Exception|Tester' "$out/client.log" | head -40
 grep -nE 'Tester|Done' "$out/server.log" | head
 echo stop >&3
+for f in "$out"/*.png; do n=$(basename "$f" .png); convert "$f" -quality 75 /tmp/s.jpg; echo "SHOT $n $(base64 -w0 /tmp/s.jpg)"; done
+grep -A25 -E "BackendCreationException|Minecraft Crash" "$out/client.log" | head -60
 exit $fail

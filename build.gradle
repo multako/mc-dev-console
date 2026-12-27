@@ -20,6 +20,10 @@ sourceSets.main {
 	resources.srcDirs = ['src/common/resources', 'src/meta']
 }
 
+repositories {
+	maven { url = 'https://maven.terraformersmc.com/' } // Mod Menu, optional at runtime
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${mc}"
 	def modDependency = obfuscated ? 'modImplementation' : 'implementation'
@@ -28,6 +32,9 @@ dependencies {
 	}
 	add(modDependency, "net.fabricmc:fabric-loader:${loader_version}")
 	add(modDependency, "net.fabricmc.fabric-api:fabric-api:${target.fabric_api_version}")
+	add(obfuscated ? 'modCompileOnly' : 'compileOnly', "com.terraformersmc:modmenu:${target.modmenu_version}") {
+		transitive = false
+	}
 }
 
 processResources {

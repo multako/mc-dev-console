@@ -6,7 +6,7 @@
 	"description": "A drop-down command console that opens over any screen.",
 	"license": "GPL-3.0",
 	"environment": "client",
-	"entrypoints": { "client": ["dev.devconsole.DevConsole"] },
+	"entrypoints": { "client": ["dev.devconsole.DevConsole"], "modmenu": ["dev.devconsole.ModMenuIntegration"] },
 	"mixins": ["devconsole.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.16.10",
