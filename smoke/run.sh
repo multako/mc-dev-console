@@ -10,12 +10,22 @@ mkfifo server.in
 exec 3> server.in
 for i in $(seq 180); do grep -q 'Done (' "$out/server.log" && break; sleep 5; done
 ./gradlew runClient -Pmc="$mc" --args="--username Tester --width 854 --height 480 --quickPlayMultiplayer localhost:25565" > "$out/client.log" 2>&1 &
-for i in $(seq 120); do grep -q 'Tester joined the game' "$out/server.log" && break; sleep 5; done
+for i in $(seq 120); do
+  grep -q 'Tester joined the game' "$out/server.log" && break
+  grep -qE 'Minecraft Crash Report|BUILD (FAILED|SUCCESSFUL)' "$out/client.log" && break
+  sleep 5
+done
+if ! grep -q 'Tester joined the game' "$out/server.log"; then
+  echo "FAIL: the client never joined"
+  grep -m1 -A60 -E 'Minecraft Crash Report|Mixin apply|InvalidInjection|What went wrong|Exception in thread' "$out/client.log"
+  tail -40 "$out/client.log"
+  pkill -f java; exit 1
+fi
 sleep 30; echo 'op Tester' >&3; sleep 5
 
 shot() {
   sleep 3
-  import -window "$win" "$out/$1.png"
+  timeout 20 import -window "$win" "$out/$1.png"
   ffmpeg -loglevel error -y -f x11grab -video_size 854x480 -i "$DISPLAY" -frames:v 1 "$out/x-$1.png"
   echo "MEAN $1 window=$(identify -format '%[mean]' "$out/$1.png") x11=$(identify -format '%[mean]' "$out/x-$1.png")"
 }

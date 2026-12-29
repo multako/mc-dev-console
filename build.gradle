@@ -21,7 +21,11 @@ sourceSets.main {
 }
 
 repositories {
-	maven { url = 'https://maven.terraformersmc.com/' } // Mod Menu, optional at runtime
+	// Mod Menu, optional at runtime. Only its own repository is asked for it.
+	exclusiveContent {
+		forRepository { maven { url = 'https://maven.terraformersmc.com/' } }
+		filter { includeGroup 'com.terraformersmc' }
+	}
 }
 
 dependencies {
