@@ -38,6 +38,7 @@ final class Gfx implements Canvas {
 		g.fill(right - t, top + t, right, bottom - t, argb);
 		g.pose().popPose();
 	}
+	public void backdrop(int x, int y, int w, int h) { } // no region blur before 1.21.6
 	public void text(String text, int x, int y, int argb) { g.drawString(font, text, x, y, argb); }
 	public int textWidth(String text) { return font.width(text); }
 	public String trim(String text, int width) { return font.plainSubstrByWidth(text, width); }

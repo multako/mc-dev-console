@@ -14,6 +14,9 @@ Versions: 1.21.3 to 1.21.11 (each), 26.1 to 26.1.2 (one jar), 26.2, 26.3, 26.4 t
 
 **Limit:** background blur does not work on 1.21.3, 1.21.4 or 1.21.5.
 
+`blur` blurs only behind the console and `blurStrength` (1 to 20) sets how much. Lower
+`backgroundOpacity` to see it. Over a menu that already blurs the world, the menu's own blur is kept.
+
 ## Use
 | Key | Action |
 |---|---|
@@ -44,7 +47,6 @@ With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the same options ha
 `borderWidth` accepts decimals such as 0.5.
 
 `{version}` and `{player}` work in the prefix. Colors are `#RRGGBB` or `#AARRGGBB`.
-Blur covers the whole screen behind the console, using the strength of Minecraft's menu blur setting.
 
 ## First launch checks
 1. The game starts (a mixin error here means a game method differs from what was assumed).

@@ -28,6 +28,7 @@ public final class ConsoleConfig {
 	public double borderOpacity = 1.0;
 	public double borderWidth = 1.0;
 	public boolean blur = false;
+	public int blurStrength = 8;
 	public boolean showOutput = true;
 	public int outputLines = 8;
 	public int suggestionLines = 12;
@@ -127,6 +128,7 @@ public final class ConsoleConfig {
 		backgroundOpacity = clamp(backgroundOpacity);
 		borderOpacity = clamp(borderOpacity);
 		borderWidth = Double.isFinite(borderWidth) ? Math.clamp(borderWidth, 0.0, 8.0) : 1.0;
+		blurStrength = Math.clamp(blurStrength, 1, 20);
 		outputLines = Math.clamp(outputLines, 1, 40);
 		suggestionLines = Math.clamp(suggestionLines, 1, 40);
 		return this;

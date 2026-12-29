@@ -85,6 +85,7 @@ final class ConsoleRenderer {
 	}
 
 	private static void box(Canvas g, ConsoleConfig c, int x, int y, int w, int h, String color) {
+		g.backdrop(x, y, w, h);
 		g.fill(x, y, x + w, y + h, ConsoleConfig.argb(color, c.backgroundOpacity));
 		if (c.borderWidth > 0) {
 			g.border(x, y, w, h, c.borderWidth, ConsoleConfig.argb(c.borderColor, c.borderOpacity));

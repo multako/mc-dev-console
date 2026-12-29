@@ -27,6 +27,11 @@ xdotool type --delay 150 '/ga';            shot 3-suggest
 xdotool key Escape; xdotool key grave
 xdotool type --delay 150 'time set night'; xdotool key Return; shot 4-command
 xdotool type --delay 150 '/tp ~ ~3 ~';     shot 5-tilde
+xdotool key Escape; xdotool key grave
+xdotool type --delay 150 'con set blurStrength 14'; xdotool key Return
+xdotool type --delay 150 'con set backgroundOpacity 0.25'; xdotool key Return
+xdotool type --delay 150 'con set borderWidth 0.5'; xdotool key Return
+xdotool type --delay 150 'con set blur true'; xdotool key Return; shot 5b-blur
 xdotool key Escape; xdotool key e;         shot 6-inventory
 xdotool key grave; xdotool type --delay 150 'con set blur true'; xdotool key Return; shot 7-over-inventory
 xdotool key Escape;                        shot 8-closed-inventory-remains

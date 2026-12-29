@@ -13,13 +13,16 @@ final class Gfx implements Canvas {
 	static void draw(GuiGraphics g) {
 		if (!Console.INSTANCE.isOpen()) return;
 		g.nextStratum();
+		boolean owned = false;
 		if (ConsoleConfig.get().blur) {
 			try {
 				g.blurBeforeThisStratum();
+				owned = true;
 			} catch (IllegalStateException alreadyBlurred) {
 				// One blur per frame, and the menu underneath has used it.
 			}
 		}
+		RegionBlur.begin(owned);
 		ConsoleRenderer.draw(new Gfx(g));
 	}
 
@@ -42,6 +45,11 @@ final class Gfx implements Canvas {
 		g.fill(left, top + t, left + t, bottom - t, argb);
 		g.fill(right - t, top + t, right, bottom - t, argb);
 		g.pose().popMatrix();
+	}
+	public void backdrop(int x, int y, int w, int h) {
+		double scale = Minecraft.getInstance().getWindow().getGuiScale();
+		RegionBlur.add((int) Math.round(x * scale), (int) Math.round(y * scale),
+				(int) Math.round((x + w) * scale), (int) Math.round((y + h) * scale));
 	}
 	public void text(String text, int x, int y, int argb) { g.drawString(font, text, x, y, argb); }
 	public int textWidth(String text) { return font.width(text); }
