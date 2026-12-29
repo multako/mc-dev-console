@@ -2,9 +2,9 @@
 # Starts a local server and a real client, then drives the console with X keyboard events.
 export SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1
 mc="$1"; out="$PWD/shots"; mkdir -p "$out" run
-printf 'onboardAccessibility:false\npauseOnLostFocus:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\n' > run/options.txt
+printf 'onboardAccessibility:false\npauseOnLostFocus:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nenableVsync:false\n' > run/options.txt
 echo 'eula=true' > run/eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
+printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
 mkfifo server.in
 ./gradlew runServer -Pmc="$mc" --args=nogui < server.in > "$out/server.log" 2>&1 &
 exec 3> server.in
@@ -13,7 +13,12 @@ for i in $(seq 180); do grep -q 'Done (' "$out/server.log" && break; sleep 5; do
 for i in $(seq 120); do grep -q 'Tester joined the game' "$out/server.log" && break; sleep 5; done
 sleep 30; echo 'op Tester' >&3; sleep 5
 
-shot() { sleep 3; import -window root "$out/$1.png"; }
+shot() {
+  sleep 3
+  import -window "$win" "$out/$1.png"
+  ffmpeg -loglevel error -y -f x11grab -video_size 854x480 -i "$DISPLAY" -frames:v 1 "$out/x-$1.png"
+  echo "MEAN $1 window=$(identify -format '%[mean]' "$out/$1.png") x11=$(identify -format '%[mean]' "$out/x-$1.png")"
+}
 win=$(xdotool search --name Minecraft | head -1); xdotool windowactivate "$win" 2>/dev/null; xdotool windowfocus "$win"
 shot 0-ingame
 xdotool key grave;                         shot 1-open
